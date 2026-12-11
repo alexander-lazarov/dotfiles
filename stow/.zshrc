@@ -273,3 +273,16 @@ _fixup_bound_widget=${${(z)"$(bindkey '^I')"}[2]}
 [[ $_fixup_bound_widget != _fixup_tab ]] && _fixup_fallback_widget=$_fixup_bound_widget
 unset _fixup_bound_widget
 bindkey '^I' _fixup_tab
+
+# Resume the Claude Code session of a Herdr.app terminal after a restart.
+# ~/.claude/hooks/herdr-resume.sh saves the session id for each terminal.
+if [[ -o interactive && -o login && -t 0 && -t 1 && -n $HC_TERMINAL_ID && -z $CLAUDECODE ]]; then
+  _herdr_resume_file=$HOME/.claude/herdr-resume/$HC_TERMINAL_ID
+  if [[ -r $_herdr_resume_file ]]; then
+    _herdr_resume=("${(@f)$(<$_herdr_resume_file)}")
+    rm -f $_herdr_resume_file
+    [[ -d $_herdr_resume[2] ]] && cd $_herdr_resume[2]
+    [[ -n $_herdr_resume[1] ]] && claude --resume $_herdr_resume[1]
+  fi
+  unset _herdr_resume_file _herdr_resume
+fi
